@@ -1,0 +1,23 @@
+{
+  "version": "3.0",
+
+  "input_sheet": "RawData",
+  "address_sheet": "AddressRaw",
+
+  "input_has_headers": false,
+
+  "output_filename": "Output_DataEntry.xlsx",
+
+  "date_format": "%m/%d/%Y",
+
+  "dx_per_page": 12,
+  "cpt_per_page": 12,
+
+  "create_validation_report": true,
+  "create_address_debug": true,
+  "create_unmatched_sheet": true,
+
+  "auto_fit_columns": true,
+  "freeze_header_row": true,
+  "highlight_validation": true
+}
