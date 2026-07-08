@@ -93,11 +93,11 @@ class BlankClaimPage:
     # -----------------------------
 
     def fill_referring_provider(self):
-        self.page.locator(locators.REFERRING_PROVIDER_ID_TYPE).click()
+        self.page.locator("#mat-select-4").click()
 
         self.page.get_by_role(
             "option",
-            name=locators.REFERRING_PROVIDER_ID_TYPE_VALUE,
+            name="State License Number",
         ).click()
 
         self.fill_by_locator(
@@ -119,3 +119,16 @@ class BlankClaimPage:
             locators.INSURANCE_PLAN_NAME,
             insurance_name,
     )
+        # -----------------------------
+# DOS Testing
+# -----------------------------
+
+    def fill_dos_from_test(self):
+
+        dos = self.page.locator("#mat-input-152")
+
+        dos.dblclick()
+        dos.press("Control+A")
+        dos.type("07/08/2026")
+        dos.press("Tab")
+   

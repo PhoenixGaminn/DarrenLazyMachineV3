@@ -23,10 +23,40 @@ STATE_VALUE = "California"
 
 COPY_FROM_PATIENT_BUTTON = "Copy From Patient"
 # Referring Provider - Box 17
-REFERRING_PROVIDER_ID_TYPE = "#mat-select-value-4 > .mat-mdc-select-placeholder"
+REFERRING_PROVIDER_ID_TYPE = "#mat-select-4"
 REFERRING_PROVIDER_ID_TYPE_VALUE = "State License Number"
 
 REFERRING_PROVIDER_LICENSE = '[id="referPhysician.id"]'
 REFERRING_PROVIDER_NPI = "17B. NPI"
 # Insurance
 INSURANCE_PLAN_NAME = "claims-button-D. Insurance plan nameinsuredId"
+# =========================
+# Diagnosis Fields (Box 21)
+# =========================
+
+DX_FIELDS = [
+    "claims-button-A.*",
+    "claims-button-B.",
+    "claims-button-C.",
+    "claims-button-D.",
+    "claims-button-E.",
+    "claims-button-F.",
+    "claims-button-G.",
+    "claims-button-H.",
+    "claims-button-I.",
+    "claims-button-J.",
+    "claims-button-K.",
+    "claims-button-L.",
+]
+
+# CPT / Claim Line 1
+LINE_ITEM_1_TEXT = "1 FROMTO$"
+
+PLACE_OF_SERVICE = "claims-button-placeOfService"
+MODIFIER_A = "claims-button-modifierA"
+MODIFIER_B = "claims-button-modifierB"
+MODIFIER_C = "claims-button-modifierC"
+MODIFIER_D = "claims-button-modifierD"
+
+DIAGNOSIS_POINTER_1 = "#lineItems0diagnosisCodePointer"
+RENDERING_NPI_1 = "#lineItems0renderingPhysicianNpi"

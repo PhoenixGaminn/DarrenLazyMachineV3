@@ -4,7 +4,7 @@ from automation.repositories.patient_repository import PatientRepository
 
 
 def main():
-    repo = PatientRepository()
+    repo = PatientRepository("Test_Claims.xlsx")
     patient = repo.first()
 
     print("Testing patient:")
@@ -18,6 +18,7 @@ def main():
         blank_claim.fill_patient(patient)
         blank_claim.fill_static_header_fields()
         blank_claim.fill_referring_provider()
+        blank_claim.fill_dos_from_test()
 
         input("Check the claim. Press Enter to finish...")
 
