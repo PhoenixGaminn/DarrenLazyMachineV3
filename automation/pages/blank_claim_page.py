@@ -85,3 +85,32 @@ class BlankClaimPage:
             "button",
             name=locators.COPY_FROM_PATIENT_BUTTON
         ).click()
+
+    def fill_referring_provider(self):
+
+    # Open the 17A dropdown
+        self.page.locator("#mat-select-4").click()
+
+    # Choose State License Number
+        self.page.get_by_role(
+        "option",
+        name="State License Number"
+        ).click()
+
+    # 17A License Number
+        self.fill_by_locator(
+        locators.REFERRING_PROVIDER_LICENSE,
+        "A97986"
+        )
+
+    # 17B NPI
+        self.page.get_by_role(
+        "textbox",
+        name="17B. NPI"
+        ).fill("1275743932")
+
+    def fill_insurance_plan_name(self):
+        self.fill_by_test_id(
+        locators.INSURANCE_PLAN_NAME,
+        "CITZ"
+    )

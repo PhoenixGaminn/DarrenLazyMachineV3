@@ -22,3 +22,11 @@ STATE_DROPDOWN = "#mat-input-12"
 STATE_VALUE = "California"
 
 COPY_FROM_PATIENT_BUTTON = "Copy From Patient"
+# Referring Provider - Box 17
+REFERRING_PROVIDER_ID_TYPE = "#mat-select-value-4 > .mat-mdc-select-placeholder"
+REFERRING_PROVIDER_ID_TYPE_VALUE = "State License Number"
+
+REFERRING_PROVIDER_LICENSE = '[id="referPhysician.id"]'
+REFERRING_PROVIDER_NPI = "17B. NPI"
+# Insurance
+INSURANCE_PLAN_NAME = "claims-button-D. Insurance plan nameinsuredId"

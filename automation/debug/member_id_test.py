@@ -20,6 +20,8 @@ def main():
         )
 
         blank_claim.fill_static_header_fields()
+        blank_claim.fill_referring_provider()
+        blank_claim.fill_insurance_plan_name()
 
         input("Check the patient section. Press Enter to finish...")
 
