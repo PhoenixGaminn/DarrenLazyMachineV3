@@ -76,13 +76,13 @@ def load_providers():
     if not os.path.exists(path):
         return {}
 
-    df = pd.read_excel(path, engine="openpyxl", dtype=str)
+    df = pd.read_excel(path, engine="openpyxl", dtype=str).fillna("")
     df.columns = [str(col).strip() for col in df.columns]
 
     providers = {}
 
     for _, row in df.iterrows():
-        provider = normalize_provider_name(row.get("Provider", ""))
+        provider = normalize_provider_name(row.get("Display Name", ""))
         npi = str(row.get("NPI", "")).strip()
         active = str(row.get("Active", "Yes")).strip().upper()
 

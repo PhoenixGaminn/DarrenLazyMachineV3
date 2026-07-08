@@ -17,6 +17,10 @@ class BlankClaimPage:
 
         self.page.locator(selector).fill(str(value))
 
+    # -----------------------------
+    # Patient Information
+    # -----------------------------
+
     def fill_member_id(self, member_id):
         self.fill_by_test_id(locators.INSURED_ID, member_id)
 
@@ -47,25 +51,20 @@ class BlankClaimPage:
     def fill_zip(self, zip_code):
         self.fill_by_test_id(locators.PATIENT_ZIP, zip_code)
 
-    def fill_patient(
-        self,
-        insured_id,
-        last_name,
-        first_name,
-        middle_initial,
-        dob,
-        address,
-        city,
-        zip_code,
-    ):
-        self.fill_member_id(insured_id)
-        self.fill_last_name(last_name)
-        self.fill_first_name(first_name)
-        self.fill_middle_initial(middle_initial)
-        self.fill_dob(dob)
-        self.fill_address(address)
-        self.fill_city(city)
-        self.fill_zip(zip_code)
+    def fill_patient(self, patient):
+        self.fill_member_id(patient.insured_id)
+        self.fill_last_name(patient.last_name)
+        self.fill_first_name(patient.first_name)
+        self.fill_middle_initial(patient.middle_initial)
+        self.fill_dob(patient.dob)
+        self.fill_address(patient.address)
+        self.fill_city(patient.city)
+        self.fill_zip(patient.zip_code)
+        self.fill_insurance_plan_name(patient.insurance_name)
+
+    # -----------------------------
+    # Static Header Fields
+    # -----------------------------
 
     def fill_static_header_fields(self):
         self.page.locator(locators.RELATIONSHIP_SELF).click()
@@ -79,38 +78,44 @@ class BlankClaimPage:
         self.page.locator(locators.PATIENT_SIGNATURE_NO).click()
 
         self.page.locator(locators.STATE_DROPDOWN).click()
-        self.page.get_by_role("option", name=locators.STATE_VALUE).click()
+        self.page.get_by_role(
+            "option",
+            name=locators.STATE_VALUE,
+        ).click()
 
         self.page.get_by_role(
             "button",
-            name=locators.COPY_FROM_PATIENT_BUTTON
+            name=locators.COPY_FROM_PATIENT_BUTTON,
         ).click()
+
+    # -----------------------------
+    # Referring Provider - Box 17
+    # -----------------------------
 
     def fill_referring_provider(self):
+        self.page.locator(locators.REFERRING_PROVIDER_ID_TYPE).click()
 
-    # Open the 17A dropdown
-        self.page.locator("#mat-select-4").click()
-
-    # Choose State License Number
         self.page.get_by_role(
-        "option",
-        name="State License Number"
+            "option",
+            name=locators.REFERRING_PROVIDER_ID_TYPE_VALUE,
         ).click()
 
-    # 17A License Number
         self.fill_by_locator(
-        locators.REFERRING_PROVIDER_LICENSE,
-        "A97986"
+            locators.REFERRING_PROVIDER_LICENSE,
+            "A97986",
         )
 
-    # 17B NPI
         self.page.get_by_role(
-        "textbox",
-        name="17B. NPI"
+            "textbox",
+            name=locators.REFERRING_PROVIDER_NPI,
         ).fill("1275743932")
 
-    def fill_insurance_plan_name(self):
+    # -----------------------------
+    # Insurance Plan Name
+    # -----------------------------
+
+    def fill_insurance_plan_name(self, insurance_name):
         self.fill_by_test_id(
-        locators.INSURANCE_PLAN_NAME,
-        "CITZ"
+            locators.INSURANCE_PLAN_NAME,
+            insurance_name,
     )

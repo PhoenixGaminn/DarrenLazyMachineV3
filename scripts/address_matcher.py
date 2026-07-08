@@ -59,10 +59,11 @@ def split_address(value):
     city = parts[1] if len(parts) >= 2 else ""
 
     zip_code = ""
-    match = re.search(r"\b\d{5}\b", full)
 
-    if match:
-        zip_code = match.group(0)
+    matches = re.findall(r"\b\d{5}(?:-\d{4})?\b", full)
+
+    if matches:
+        zip_code = matches[-1][:5]
 
     return street, city, zip_code
 
