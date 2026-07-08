@@ -66,3 +66,22 @@ class BlankClaimPage:
         self.fill_address(address)
         self.fill_city(city)
         self.fill_zip(zip_code)
+
+    def fill_static_header_fields(self):
+        self.page.locator(locators.RELATIONSHIP_SELF).click()
+
+        self.page.locator(locators.EMPLOYMENT_RELATED_NO).click()
+        self.page.locator(locators.AUTO_ACCIDENT_NO).click()
+        self.page.locator(locators.OTHER_ACCIDENT_NO).click()
+        self.page.locator(locators.OTHER_HEALTH_PLAN_NO).click()
+        self.page.locator(locators.OUTSIDE_LAB_NO).click()
+        self.page.locator(locators.INSURED_SIGNATURE_NO).click()
+        self.page.locator(locators.PATIENT_SIGNATURE_NO).click()
+
+        self.page.locator(locators.STATE_DROPDOWN).click()
+        self.page.get_by_role("option", name=locators.STATE_VALUE).click()
+
+        self.page.get_by_role(
+            "button",
+            name=locators.COPY_FROM_PATIENT_BUTTON
+        ).click()

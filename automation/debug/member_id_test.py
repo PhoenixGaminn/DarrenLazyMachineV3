@@ -19,6 +19,8 @@ def main():
             zip_code="92881",
         )
 
+        blank_claim.fill_static_header_fields()
+
         input("Check the patient section. Press Enter to finish...")
 
     finally:
