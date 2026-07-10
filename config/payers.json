@@ -1,0 +1,18 @@
+{
+  "HCLA_VFC": {
+    "payer_name": "HCLA - Health Care LA IPA",
+    "payer_id_address": "MPM06",
+    "address_line_2": "",
+    "city": "Tarzana",
+    "state": "California",
+    "zip": ""
+  },
+  "IEHP_DIRECT": {
+    "payer_name": "IEHP Direct",
+    "payer_id_address": "YOUR VALUE HERE",
+    "address_line_2": "",
+    "city": "YOUR CITY",
+    "state": "California",
+    "zip": "YOUR ZIP"
+  }
+}

@@ -3,11 +3,9 @@
 
   "input_sheet": "RawData",
   "address_sheet": "AddressRaw",
-
   "input_has_headers": false,
 
   "output_filename": "Output_DataEntry.xlsx",
-
   "date_format": "%m/%d/%Y",
 
   "dx_per_page": 12,
@@ -19,5 +17,116 @@
 
   "auto_fit_columns": true,
   "freeze_header_row": true,
-  "highlight_validation": true
+  "highlight_validation": true,
+
+  "active_payer": "HCLA_VFC",
+
+  "claim_defaults": {
+    "modifier_a": "95",
+    "modifier_b": "",
+    "modifier_c": "",
+    "modifier_d": "",
+
+    "units": "1",
+    "place_of_service": "02",
+
+    "relationship_to_insured": "Self",
+    "patient_state": "CA",
+
+    "employment_related": "No",
+    "auto_accident": "No",
+    "other_accident": "No",
+    "other_health_plan": "No",
+    "outside_lab": "No",
+
+    "patient_signature_on_file": "No",
+    "insured_signature_on_file": "No",
+
+    "accept_assignment": "No",
+    "amount_paid": "0",
+
+    "referring_provider": {
+      "license_type": "State License Number",
+      "license_number": "A97986",
+      "npi": "1275743932"
+    },
+
+    "facility": {
+      "name": "United Lab Services Inc",
+      "address": "3811 Bedford Canyon Rd 101",
+      "address_line_2": "",
+      "city": "Corona",
+      "state": "California",
+      "zip": "92883",
+      "npi": "1528564002",
+      "facility_id": ""
+    },
+
+    "billing_provider": {
+      "entity_type": "Organization",
+      "organization_name": "United Lab Services Inc",
+      "specialty_taxonomy": "",
+      "address": "3811 Bedford Canyon Rd 101",
+      "address_line_2": "",
+      "city": "Corona",
+      "state": "California",
+      "zip": "92883",
+      "phone": "",
+      "npi": "1528564002",
+
+      "federal_tax_id": "472915473",
+      "federal_tax_id_type": "EIN",
+
+      "billing_group_number": "A97986",
+      "billing_group_qualifier": "State License Number"
+    },
+
+    "claim_level_rendering_provider": {
+      "entity_type": "",
+      "organization_name": "",
+      "specialty_taxonomy": "291U00000X",
+      "npi": "1528564002",
+      "billing_provider_pin": ""
+    },
+
+    "continuation_page": {
+      "enabled": true,
+      "cpt": "",
+      "modifier_a": "95",
+      "modifier_b": "",
+      "modifier_c": "",
+      "modifier_d": "",
+      "charge": "0.00",
+      "units": "1",
+      "place_of_service": "02",
+      "diagnosis_pointer": "ABCD"
+    }
+  },
+
+  "automation": {
+    "pause_for_review": true,
+    "submit_claim": false,
+
+    "wait_between_fields_ms": 100,
+    "wait_after_add_line_ms": 500,
+    "wait_after_npi_ms": 500,
+
+    "close_npi_overlay_with_escape": true,
+    "max_add_line_attempts": 15
+  },
+
+  "batch_processing": {
+    "enabled": false,
+    "stop_on_error": true,
+    "start_patient_index": 0,
+    "maximum_patients": 0
+  },
+
+  "logging": {
+    "enabled": true,
+    "log_folder": "logs",
+    "log_level": "INFO",
+    "write_error_log": true,
+    "write_completed_claim_log": true
+  }
 }

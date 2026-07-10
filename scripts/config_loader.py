@@ -21,6 +21,12 @@ DEFAULT_SETTINGS = {
     "auto_fit_columns": True,
     "freeze_header_row": True,
     "highlight_validation": True,
+
+    "claim_defaults": {
+        "modifier_a": "95",
+        "units": "1",
+        "place_of_service": "02",
+    },
 }
 
 
@@ -28,13 +34,20 @@ def load_settings():
     path = os.path.join(CONFIG_DIR, "settings.json")
 
     if not os.path.exists(path):
-        return DEFAULT_SETTINGS
+        return DEFAULT_SETTINGS.copy()
 
     with open(path, "r", encoding="utf-8") as file:
         user_settings = json.load(file)
 
     settings = DEFAULT_SETTINGS.copy()
     settings.update(user_settings)
+
+    default_claim_settings = DEFAULT_SETTINGS["claim_defaults"].copy()
+    default_claim_settings.update(
+        user_settings.get("claim_defaults", {})
+    )
+
+    settings["claim_defaults"] = default_claim_settings
 
     return settings
 

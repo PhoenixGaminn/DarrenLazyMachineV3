@@ -1,4 +1,6 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from automation.models.procedure import Procedure
 
 
 @dataclass
@@ -12,3 +14,12 @@ class Patient:
     city: str
     zip_code: str
     insurance_name: str
+
+    provider: str = ""
+    provider_npi: str = ""
+
+    dos_from: str = ""
+    dos_to: str = ""
+
+    dx_codes: list[str] = field(default_factory=list)
+    procedures: list[Procedure] = field(default_factory=list)
