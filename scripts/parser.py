@@ -60,7 +60,7 @@ def build_data_entry(raw_data, address_raw):
         insured_id_original = clean_member_id(row.iloc[3])
         insured_id_key = member_id_match_key(insured_id_original)
 
-        insurance = row.iloc[4]
+        insurance = row.iloc[6]
 
         provider = ""
         provider_npi = ""
