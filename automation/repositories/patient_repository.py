@@ -49,7 +49,9 @@ class PatientRepository:
         dx_codes = []
 
         for number in range(1, 13):
-            value = self.clean(row.get(f"DX{number}"))
+            value = self.clean(
+                row.get(f"DX{number}")
+            )
 
             if value:
                 dx_codes.append(value)
@@ -60,7 +62,9 @@ class PatientRepository:
         procedures = []
 
         for number in range(1, 13):
-            cpt = self.clean(row.get(f"CPT{number}"))
+            cpt = self.clean(
+                row.get(f"CPT{number}")
+            )
 
             if not cpt:
                 continue
@@ -68,8 +72,12 @@ class PatientRepository:
             procedures.append(
                 Procedure(
                     cpt=cpt,
-                    charge=self.clean(row.get(f"Charge{number}")),
-                    pointer=self.clean(row.get(f"Pointer{number}")),
+                    charge=self.clean(
+                        row.get(f"Charge{number}")
+                    ),
+                    pointer=self.clean(
+                        row.get(f"Pointer{number}")
+                    ),
                 )
             )
 
@@ -85,29 +93,52 @@ class PatientRepository:
             self.file,
             sheet_name=self.sheet_name,
             dtype=str,
+            engine="openpyxl",
         ).fillna("")
 
         df.columns = df.columns.str.strip()
 
         for _, row in df.iterrows():
-            insured_id = self.clean(row.get("InsuredID"))
+            insured_id = self.clean(
+                row.get("InsuredID")
+            )
 
-            # Skip completely empty output rows.
+            # Skip completely empty rows.
             if not insured_id:
                 continue
 
             patient = Patient(
                 insured_id=insured_id,
-                last_name=self.clean(row.get("LastName")),
-                first_name=self.clean(row.get("FirstName")),
-                middle_initial=self.clean(row.get("MiddleInitial")),
-                dob=self.format_date_for_office_ally(row.get("DOB")),
-                address=self.clean(row.get("Address")),
-                city=self.clean(row.get("City")),
-                zip_code=self.clean(row.get("Zip")),
-                insurance_name=self.clean(row.get("InsuranceName")),
-                provider=self.clean(row.get("Provider")),
-                provider_npi=self.clean(row.get("ProviderNPI")),
+                last_name=self.clean(
+                    row.get("LastName")
+                ),
+                first_name=self.clean(
+                    row.get("FirstName")
+                ),
+                middle_initial=self.clean(
+                    row.get("MiddleInitial")
+                ),
+                dob=self.format_date_for_office_ally(
+                    row.get("DOB")
+                ),
+                address=self.clean(
+                    row.get("Address")
+                ),
+                city=self.clean(
+                    row.get("City")
+                ),
+                zip_code=self.clean(
+                    row.get("Zip")
+                ),
+                insurance_name=self.clean(
+                    row.get("InsuranceName")
+                ),
+                provider=self.clean(
+                    row.get("Provider")
+                ),
+                provider_npi=self.clean(
+                    row.get("ProviderNPI")
+                ),
                 dos_from=self.format_date_for_office_ally(
                     row.get("DOSFrom")
                 ),
@@ -120,10 +151,83 @@ class PatientRepository:
 
             self.patients.append(patient)
 
+        # After all main DataEntry patients are loaded,
+        # append DX13+ from the Additional DX sheets.
+        self.load_additional_dx_sheets()
+
+    def load_additional_dx_sheets(self):
+        excel_file = pd.ExcelFile(
+            self.file,
+            engine="openpyxl",
+        )
+
+        patients_by_id = {
+            patient.insured_id: patient
+            for patient in self.patients
+        }
+
+        additional_dx_sheets = [
+            sheet_name
+            for sheet_name in excel_file.sheet_names
+            if (
+                "additional" in sheet_name.lower()
+                and "dx" in sheet_name.lower()
+            )
+        ]
+
+        for sheet_name in additional_dx_sheets:
+            df = pd.read_excel(
+                self.file,
+                sheet_name=sheet_name,
+                dtype=str,
+                engine="openpyxl",
+            ).fillna("")
+
+            df.columns = df.columns.str.strip()
+
+            dx_columns = [
+                column
+                for column in df.columns
+                if (
+                    column.startswith("DX")
+                    and column[2:].isdigit()
+                )
+            ]
+
+            dx_columns.sort(
+                key=lambda column: int(column[2:])
+            )
+
+            for _, row in df.iterrows():
+                insured_id = self.clean(
+                    row.get("InsuredID")
+                )
+
+                if not insured_id:
+                    continue
+
+                patient = patients_by_id.get(
+                    insured_id
+                )
+
+                if patient is None:
+                    continue
+
+                for column in dx_columns:
+                    diagnosis = self.clean(
+                        row.get(column)
+                    )
+
+                    if diagnosis:
+                        patient.dx_codes.append(
+                            diagnosis
+                        )
+
     def first(self):
         if not self.patients:
             raise ValueError(
-                "No patient records were found in the DataEntry sheet."
+                "No patient records were found "
+                "in the DataEntry sheet."
             )
 
         return self.patients[0]

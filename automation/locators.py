@@ -38,7 +38,7 @@ INSURED_SIGNATURE_NO = "#insuredSig1false > .mdc-form-field > .mdc-radio > .mat-
 PATIENT_SIGNATURE_NO = "#pSigOnFile1false > .mdc-form-field > .mdc-radio > .mat-mdc-radio-touch-target"
 
 
-STATE_DROPDOWN = "#mat-input-12"
+
 STATE_VALUE = "California"
 
 COPY_FROM_PATIENT_BUTTON = "Copy From Patient"
@@ -125,7 +125,6 @@ PAYER_STATE_DROPDOWN = "#mat-input-4"
 FACILITY_NAME = "claims-button-Facility Name"
 FACILITY_ADDRESS = '[id="facility.address.line1"]'
 FACILITY_CITY = '[id="facility.address.city"]'
-FACILITY_STATE_DROPDOWN = "#mat-input-59"
 FACILITY_ZIP = "claims-button-Zip CodefacilityZip"
 FACILITY_NPI = "claims-button-A. NPIfacilityNpi"
 
@@ -143,7 +142,6 @@ BILLING_ADDRESS = "claims-button-Address*"
 
 BILLING_CITY = "claims-button-City*"
 
-BILLING_STATE_DROPDOWN = "#mat-input-65"
 
 BILLING_ZIP = "claims-button-Zip*"
 
@@ -165,7 +163,6 @@ BILLING_ORGANIZATION_NAME = "claims-button-Billing Organization Name*"
 BILLING_SPECIALTY_TAXONOMY = "claims-button-Billing Specialty/Taxonomy"
 BILLING_ADDRESS = "claims-button-Address*"
 BILLING_CITY = "claims-button-City*"
-BILLING_STATE_DROPDOWN = "#mat-input-65"
 BILLING_STATE_VALUE = "California"
 BILLING_ZIP = "claims-button-Zip*"
 BILLING_PHONE = "claims-button-PhonePhone"
@@ -182,3 +179,10 @@ ACCEPT_ASSIGNMENT_NO = (
     ".mdc-radio > .mat-mdc-radio-touch-target"
 )
 AMOUNT_PAID = "#amountPaid"
+
+# =====================================================
+# Claim Home
+# =====================================================
+
+CREATE_PROFESSIONAL_CARD = "claim-matcard-claimsCMS-1500"
+CREATE_BLANK_CLAIM = "claims-button-ClaimsBlankClaims"

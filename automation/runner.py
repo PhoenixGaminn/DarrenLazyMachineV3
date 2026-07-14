@@ -12,7 +12,7 @@ def main():
 
         claim_home = ClaimHomePage(page)
         claim_home.create_blank_claim()
-
+       
         input("Blank claim opened. Press Enter to finish...")
 
     finally:

@@ -63,7 +63,7 @@
     },
 
     "billing_provider": {
-      "entity_type": "Organization",
+      "entity_type": "2 - Organization",
       "organization_name": "United Lab Services Inc",
       "specialty_taxonomy": "",
       "address": "3811 Bedford Canyon Rd 101",
@@ -91,12 +91,12 @@
 
     "continuation_page": {
       "enabled": true,
-      "cpt": "",
-      "modifier_a": "95",
+      "cpt": "99499",
+      "modifier_a": "",
       "modifier_b": "",
       "modifier_c": "",
       "modifier_d": "",
-      "charge": "0.00",
+      "charge": "0.01",
       "units": "1",
       "place_of_service": "02",
       "diagnosis_pointer": "ABCD"
