@@ -6,6 +6,8 @@
   "input_has_headers": false,
 
   "output_filename": "Output_DataEntry.xlsx",
+  "claim_input_filename": "Test_Claims.xlsx",
+
   "date_format": "%m/%d/%Y",
 
   "dx_per_page": 12,
@@ -31,7 +33,7 @@
     "place_of_service": "02",
 
     "relationship_to_insured": "Self",
-    "patient_state": "CA",
+    "patient_state": "California",
 
     "employment_related": "No",
     "auto_accident": "No",
@@ -92,20 +94,21 @@
     "continuation_page": {
       "enabled": true,
       "cpt": "99499",
+
       "modifier_a": "",
       "modifier_b": "",
       "modifier_c": "",
       "modifier_d": "",
+
       "charge": "0.01",
       "units": "1",
-      "place_of_service": "02",
-      "diagnosis_pointer": "ABCD"
+      "place_of_service": "02"
     }
   },
 
   "automation": {
-    "pause_for_review": true,
-    "submit_claim": false,
+    "pause_for_review": false,
+    "submit_claim": true,
 
     "wait_between_fields_ms": 100,
     "wait_after_add_line_ms": 500,
@@ -116,16 +119,18 @@
   },
 
   "batch_processing": {
-    "enabled": false,
-    "stop_on_error": true,
+    "enabled": true,
+    "stop_on_error": false,
+
     "start_patient_index": 0,
-    "maximum_patients": 0
+    "maximum_patients": 2
   },
 
   "logging": {
     "enabled": true,
     "log_folder": "logs",
     "log_level": "INFO",
+
     "write_error_log": true,
     "write_completed_claim_log": true
   }

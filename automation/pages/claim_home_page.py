@@ -34,11 +34,18 @@ class ClaimHomePage:
     def save_draft(self):
         print("Saving claim as draft...")
 
-        self.page.get_by_role(
+        save_button = self.page.get_by_role(
             "button",
             name="Save Draft",
             exact=True,
-        ).click()
+        )
+
+        save_button.wait_for(
+            state="visible",
+            timeout=10000,
+        )
+
+        save_button.click()
 
         self.page.wait_for_timeout(1500)
 

@@ -1,29 +1,70 @@
-from automation import locators
 import re
+
+from automation import locators
+
 
 class BlankClaimPage:
     def __init__(self, page):
         self.page = page
 
-    # -----------------------------
-    # Generic helpers
-    # -----------------------------
+    # =====================================================
+    # Generic Helpers
+    # =====================================================
+
+    @staticmethod
+    def clean_value(value):
+        if value is None:
+            return ""
+
+        return str(value).strip()
 
     def fill_by_test_id(self, test_id, value):
-        if value is None:
-            value = ""
-
-        self.page.get_by_test_id(test_id).fill(str(value))
+        self.page.get_by_test_id(test_id).fill(
+            self.clean_value(value)
+        )
 
     def fill_by_locator(self, selector, value):
-        if value is None:
-            value = ""
+        self.page.locator(selector).fill(
+            self.clean_value(value)
+        )
 
-        self.page.locator(selector).fill(str(value))
+    def select_autocomplete(self, autocomplete_id, value):
+        """
+        Selects an Angular Material autocomplete value without
+        relying on changing #mat-input-### IDs.
+        """
+        value = self.clean_value(value)
 
-    # -----------------------------
+        if not value:
+            return
+
+        box = self.page.locator(
+            f'input[aria-controls="{autocomplete_id}"], '
+            f'input[aria-owns="{autocomplete_id}"]'
+        )
+
+        if box.count() == 0:
+            box = (
+                self.page.locator(
+                    f'mat-autocomplete[id="{autocomplete_id}"]'
+                )
+                .locator(
+                    "xpath=preceding::input[@role='combobox'][1]"
+                )
+            )
+
+        box.click()
+        box.fill(value)
+
+        self.page.get_by_role(
+            "option",
+            name=value,
+            exact=True,
+        ).click()
+
+    # =====================================================
     # Patient Information
-    # -----------------------------
+    # =====================================================
 
     def fill_member_id(self, member_id):
         self.fill_by_test_id(
@@ -55,7 +96,7 @@ class BlankClaimPage:
             name=locators.PATIENT_DOB_LABEL,
         )
 
-        dob_box.fill(str(dob))
+        dob_box.fill(self.clean_value(dob))
         dob_box.press("Enter")
 
     def fill_address(self, address):
@@ -91,11 +132,13 @@ class BlankClaimPage:
         self.fill_address(patient.address)
         self.fill_city(patient.city)
         self.fill_zip(patient.zip_code)
-        self.fill_insurance_plan_name(patient.insurance_name)
+        self.fill_insurance_plan_name(
+            patient.insurance_name
+        )
 
-    # -----------------------------
+    # =====================================================
     # Static Header Fields
-    # -----------------------------
+    # =====================================================
 
     def fill_static_header_fields(self):
         self.page.locator(
@@ -130,28 +173,20 @@ class BlankClaimPage:
             locators.PATIENT_SIGNATURE_NO
         ).click()
 
+        # Patient State must be selected before Copy From Patient.
         self.select_autocomplete(
             "patient.address.state",
             "California",
         )
-        self.select_patient_state("California")
 
         self.page.get_by_role(
             "button",
             name=locators.COPY_FROM_PATIENT_BUTTON,
         ).click()
 
-        self.page.get_by_role(
-            "button",
-            name=locators.COPY_FROM_PATIENT_BUTTON,
-        ).click()
-
-
-
-
-    # -----------------------------
-    # Referring Provider - Box 17
-    # -----------------------------
+    # =====================================================
+    # Referring Provider — Box 17
+    # =====================================================
 
     def fill_referring_provider(self):
         self.page.get_by_role(
@@ -162,6 +197,7 @@ class BlankClaimPage:
         self.page.get_by_role(
             "option",
             name="State License Number",
+            exact=True,
         ).click()
 
         self.fill_by_locator(
@@ -174,14 +210,16 @@ class BlankClaimPage:
             name=locators.REFERRING_PROVIDER_NPI,
         ).fill("1275743932")
 
-    # -----------------------------
-    # Diagnosis Codes - Box 21
-    # -----------------------------
+    # =====================================================
+    # Diagnosis Codes — Box 21
+    # =====================================================
 
     def fill_diagnoses(self, diagnoses):
         for index, diagnosis in enumerate(diagnoses):
             if index >= len(locators.DX_FIELDS):
                 break
+
+            diagnosis = self.clean_value(diagnosis)
 
             if not diagnosis:
                 continue
@@ -191,9 +229,24 @@ class BlankClaimPage:
                 diagnosis,
             )
 
-    # -----------------------------
+    @staticmethod
+    def build_diagnosis_pointer(diagnoses):
+        count = len(
+            [
+                diagnosis
+                for diagnosis in diagnoses
+                if diagnosis and str(diagnosis).strip()
+            ]
+        )
+
+        if count == 0:
+            return ""
+
+        return "ABCD"[:min(count, 4)]
+
+    # =====================================================
     # CPT / Procedure Lines
-    # -----------------------------
+    # =====================================================
 
     def get_line_item(self, index):
         return self.page.locator(
@@ -201,7 +254,10 @@ class BlankClaimPage:
         ).nth(index)
 
     def ensure_cpt_line_exists(self, index):
-        lines = self.page.locator("sc-claim-line-item")
+        lines = self.page.locator(
+            "sc-claim-line-item"
+        )
+
         max_attempts = 15
         attempts = 0
 
@@ -216,7 +272,7 @@ class BlankClaimPage:
 
             add_line_button = self.page.get_by_role(
                 "button",
-                name="Add line Items",
+                name=locators.ADD_LINE_BUTTON,
                 exact=True,
             )
 
@@ -226,37 +282,28 @@ class BlankClaimPage:
             )
 
             add_line_button.click()
-
             self.page.wait_for_timeout(500)
 
             new_count = lines.count()
 
             if new_count <= current_count:
                 raise RuntimeError(
-                    "The Add line Items button was clicked, "
-                    "but no new CPT line appeared."
+                    "Add line Items was clicked, but "
+                    "no additional CPT line appeared."
                 )
 
             attempts += 1
-
-            while lines.count() <= index:
-                self.page.get_by_role(
-                    "button",
-                    name="Add line Items",
-                ).click()
-
-                self.page.wait_for_timeout(500)
 
     def fill_dos_from(self, index, dos):
         line = self.get_line_item(index)
 
         dos_input = line.locator(
-            "input[placeholder='MM/DD/YYYY']"
+            locators.DOS_INPUT
         ).first
 
         dos_input.dblclick()
         dos_input.press("Control+A")
-        dos_input.type(str(dos))
+        dos_input.type(self.clean_value(dos))
         dos_input.press("Tab")
 
     def fill_cpt_line(
@@ -282,42 +329,41 @@ class BlankClaimPage:
 
         line.get_by_test_id(
             "claims-button-placeOfService"
-        ).fill(str(place_of_service))
+        ).fill(self.clean_value(place_of_service))
 
         self.page.locator(
-            f'[id="lineItems.{index}.cptCode"]'
-        ).fill(str(cpt))
+            f'[id="{locators.CPT_CODE_PATTERN.format(index)}"]'
+        ).fill(self.clean_value(cpt))
 
         if modifier_a:
             line.get_by_test_id(
                 "claims-button-modifierA"
-            ).fill(str(modifier_a))
+            ).fill(self.clean_value(modifier_a))
 
         self.page.locator(
-            f"#lineItems{index}diagnosisCodePointer"
-        ).fill(str(pointer))
+            locators.POINTER_PATTERN.format(index)
+        ).fill(self.clean_value(pointer))
 
         self.page.locator(
-            f'[id="lineItems.{index}.dosChrg"]'
-        ).fill(str(charge))
+            f'[id="{locators.CHARGE_PATTERN.format(index)}"]'
+        ).fill(self.clean_value(charge))
 
         self.page.locator(
-            f'[id="lineItems.{index}.units"]'
-        ).fill(str(units))
+            f'[id="{locators.UNITS_PATTERN.format(index)}"]'
+        ).fill(self.clean_value(units))
 
-        self.page.locator(
-            f"#lineItems{index}renderingPhysicianNpi"
-        ).fill(str(rendering_npi))
         npi_input = self.page.locator(
-    f"#lineItems{index}renderingPhysicianNpi"
-)
-        npi_input.fill(str(rendering_npi))
+            locators.RENDERING_NPI_PATTERN.format(index)
+        )
 
-        # Remove focus so Office Ally finishes processing the NPI.
+        npi_input.fill(
+            self.clean_value(rendering_npi)
+        )
+
+        # Allow Office Ally to process the NPI and dismiss
+        # the Entity Type/autocomplete overlay.
         npi_input.press("Tab")
         self.page.wait_for_timeout(500)
-
-        # Close any Entity Type/autocomplete panel left open.
         self.page.keyboard.press("Escape")
 
     def fill_cpt_lines(self, patient, claim_defaults):
@@ -337,8 +383,12 @@ class BlankClaimPage:
                     "place_of_service"
                 ],
             )
-    def fill_payer(self, payer):
 
+    # =====================================================
+    # Payer Information
+    # =====================================================
+
+    def fill_payer(self, payer):
         if payer.get("payer_name"):
             self.fill_by_test_id(
                 locators.PAYER_NAME,
@@ -363,57 +413,21 @@ class BlankClaimPage:
                 payer["city"],
             )
 
+        if payer.get("state"):
+            self.select_autocomplete(
+                "payerInfo.address.state",
+                payer["state"],
+            )
+
         if payer.get("zip"):
             self.fill_by_test_id(
                 locators.PAYER_ZIP,
                 payer["zip"],
             )
-    def fill_payer(self, payer):
-        self.fill_by_test_id(
-            locators.PAYER_NAME,
-            payer["payer_name"],
-        )
 
-        self.fill_by_test_id(
-            locators.PAYER_ID_ADDRESS,
-            payer["payer_id_address"],
-        )
-
-        self.fill_by_test_id(
-            locators.PAYER_ADDRESS_LINE_2,
-            payer.get("address_line_2", ""),
-        )
-        if payer.get("state"):
-            state_box = (
-                self.page.locator(
-                    'mat-autocomplete[id="payerInfo.address.state"]'
-                )
-                .locator(
-                    "xpath=preceding::input[@role='combobox'][1]"
-                )
-            )
-
-            state_box.click()
-            state_box.fill(payer["state"])
-
-            self.page.get_by_role(
-                "option",
-                name=payer["state"],
-                exact=True,
-            ).click()
-
-        self.fill_by_locator(
-            locators.PAYER_CITY,
-            payer["city"],
-        )
-
-        self.fill_by_test_id(
-            locators.PAYER_ZIP,
-            payer["zip"],
-        )
-    # -----------------------------
-    # Facility
-    # -----------------------------
+    # =====================================================
+    # Facility Information
+    # =====================================================
 
     def fill_facility(self, facility):
         if facility.get("name"):
@@ -435,39 +449,26 @@ class BlankClaimPage:
             )
 
         if facility.get("state"):
-            state_box = (
-                self.page.locator(
-                    'mat-autocomplete[id="facility.address.state"]'
-                )
-                .locator(
-                    "xpath=preceding::input[@role='combobox'][1]"
-                )
+            self.select_autocomplete(
+                "facility.address.state",
+                facility["state"],
             )
 
-            state_box.click()
-            state_box.fill(facility["state"])
+        if facility.get("zip"):
+            self.fill_by_test_id(
+                locators.FACILITY_ZIP,
+                facility["zip"],
+            )
 
-            self.page.get_by_role(
-                "option",
-                name=facility["state"],
-                exact=True,
-            ).click()
+        if facility.get("npi"):
+            self.fill_by_test_id(
+                locators.FACILITY_NPI,
+                facility["npi"],
+            )
 
-            if facility.get("zip"):
-                    self.fill_by_test_id(
-                        locators.FACILITY_ZIP,
-                        facility["zip"],
-                    )
-
-            if facility.get("npi"):
-                    self.fill_by_test_id(
-                        locators.FACILITY_NPI,
-                        facility["npi"],
-                    )
-
-    # -----------------------------
+    # =====================================================
     # Billing Provider
-    # -----------------------------
+    # =====================================================
 
     def fill_billing_provider(self, billing):
         if billing.get("entity_type"):
@@ -481,11 +482,15 @@ class BlankClaimPage:
 
             self.page.get_by_role(
                 "option",
-                name="2 - Organization",
+                name=billing["entity_type"],
                 exact=True,
             ).click()
 
-    # keep the rest of your existing billing fields below
+        if billing.get("organization_name"):
+            self.fill_by_test_id(
+                locators.BILLING_ORGANIZATION_NAME,
+                billing["organization_name"],
+            )
 
         if billing.get("specialty_taxonomy"):
             self.fill_by_test_id(
@@ -506,23 +511,10 @@ class BlankClaimPage:
             )
 
         if billing.get("state"):
-            state_box = (
-                self.page.locator(
-                    'mat-autocomplete[id="billingProvider.address.state"]'
-                )
-                .locator(
-                    "xpath=preceding::input[@role='combobox'][1]"
-                )
+            self.select_autocomplete(
+                "billingProvider.address.state",
+                billing["state"],
             )
-
-            state_box.click()
-            state_box.fill(billing["state"])
-
-            self.page.get_by_role(
-                "option",
-                name=billing["state"],
-                exact=True,
-            ).click()
 
         if billing.get("zip"):
             self.fill_by_test_id(
@@ -568,27 +560,29 @@ class BlankClaimPage:
 
             self.page.get_by_role(
                 "option",
-                name=billing["billing_group_qualifier"],
+                name=billing[
+                    "billing_group_qualifier"
+                ],
                 exact=True,
             ).click()
 
-        if billing.get("organization_name"):
-            self.fill_by_test_id(
-                locators.BILLING_ORGANIZATION_NAME,
-                billing["organization_name"],
-            )
-
-    # -----------------------------
+    # =====================================================
     # Payment / Assignment
-    # -----------------------------
+    # =====================================================
 
     def fill_payment_fields(self, claim_defaults):
-        if claim_defaults.get("accept_assignment") == "No":
+        if (
+            claim_defaults.get("accept_assignment")
+            == "No"
+        ):
             self.page.locator(
                 locators.ACCEPT_ASSIGNMENT_NO
             ).click()
 
-        amount_paid = claim_defaults.get("amount_paid")
+        amount_paid = claim_defaults.get(
+            "amount_paid",
+            "",
+        )
 
         if amount_paid != "":
             self.fill_by_locator(
@@ -596,9 +590,9 @@ class BlankClaimPage:
                 amount_paid,
             )
 
-    # -----------------------------
-    # Continuation Claim
-    # -----------------------------
+    # =====================================================
+    # Continuation Claims
+    # =====================================================
 
     def fill_continuation_cpt(
         self,
@@ -606,14 +600,20 @@ class BlankClaimPage:
         continuation_settings,
         diagnoses,
     ):
-        cpt = continuation_settings.get("cpt", "")
+        cpt = continuation_settings.get(
+            "cpt",
+            "",
+        )
 
         if not cpt:
             raise ValueError(
-                "Continuation CPT is blank in settings.json."
+                "Continuation CPT is blank "
+                "in settings.json."
             )
 
-        pointer = self.build_diagnosis_pointer(diagnoses)
+        pointer = self.build_diagnosis_pointer(
+            diagnoses
+        )
 
         self.fill_cpt_line(
             index=0,
@@ -659,7 +659,7 @@ class BlankClaimPage:
         self.fill_referring_provider()
 
         print(
-            f"Filling continuation diagnoses "
+            "Filling continuation diagnoses "
             f"({len(diagnoses)} codes)..."
         )
         self.fill_diagnoses(diagnoses)
@@ -682,88 +682,8 @@ class BlankClaimPage:
         )
 
         print("Filling continuation payment fields...")
-        self.fill_payment_fields(claim_defaults)
+        self.fill_payment_fields(
+            claim_defaults
+        )
 
         print("Continuation claim fill completed.")
-
-    def build_diagnosis_pointer(self, diagnoses):
-        count = len([dx for dx in diagnoses if dx])
-
-        if count <= 0:
-            return ""
-
-        return "ABCD"[:min(count, 4)]
-
-    def select_patient_state(self, state="California"):
-        state_box = (
-            self.page.locator(
-                'mat-autocomplete[id="patient.address.state"]'
-            )
-            .locator("xpath=..")
-            .locator('input[role="combobox"]')
-        )
-
-        state_box.click()
-        state_box.fill(state)
-
-        self.page.get_by_role(
-            "option",
-            name=state,
-            exact=True,
-        ).click()
-
-    def select_autocomplete(self, autocomplete_id, value):
-        box = (
-            self.page.locator(
-                f'mat-autocomplete[id="{autocomplete_id}"]'
-            )
-            .locator("xpath=preceding::input[@role='combobox'][1]")
-        )
-
-        box.click()
-        box.fill(value)
-
-        self.page.get_by_role(
-            "option",
-            name=value,
-            exact=True,
-        ).click()
-
-    def select_patient_state(self, state="California"):
-        state_box = self.page.locator(
-            'input[aria-controls="patient.address.state"], '
-            'input[aria-owns="patient.address.state"]'
-        )
-
-        # Fallback if Office Ally does not expose aria-controls/aria-owns.
-        if state_box.count() == 0:
-            state_box = (
-                self.page.locator(
-                    'mat-autocomplete[id="patient.address.state"]'
-                )
-                .locator(
-                    "xpath=preceding::input[@role='combobox'][1]"
-                )
-            )
-
-        state_box.click()
-        state_box.fill(state)
-
-        self.page.get_by_role(
-            "option",
-            name=state,
-            exact=True,
-        ).click()
-
-    def save_draft(self):
-        print("Saving claim as draft...")
-
-        self.page.get_by_role(
-            "button",
-            name="Save Draft",
-            exact=True,
-        ).click()
-
-        self.page.wait_for_timeout(1500)
-
-        print("Draft saved.")
