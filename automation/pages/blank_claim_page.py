@@ -572,6 +572,12 @@ class BlankClaimPage:
                 exact=True,
             ).click()
 
+        if billing.get("organization_name"):
+            self.fill_by_test_id(
+                locators.BILLING_ORGANIZATION_NAME,
+                billing["organization_name"],
+            )
+
     # -----------------------------
     # Payment / Assignment
     # -----------------------------
@@ -748,3 +754,16 @@ class BlankClaimPage:
             name=state,
             exact=True,
         ).click()
+
+    def save_draft(self):
+        print("Saving claim as draft...")
+
+        self.page.get_by_role(
+            "button",
+            name="Save Draft",
+            exact=True,
+        ).click()
+
+        self.page.wait_for_timeout(1500)
+
+        print("Draft saved.")
