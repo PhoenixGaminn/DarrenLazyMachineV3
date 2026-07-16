@@ -47,10 +47,16 @@
     "accept_assignment": "No",
     "amount_paid": "0",
 
-    "referring_provider": {
-      "license_type": "State License Number",
-      "license_number": "A97986",
-      "npi": "1275743932"
+  "referring_provider": {
+    "name": "Julian J Alfaro",
+    "license_type": "State License Number",
+    "license_number": "A97986",
+    "npi": "1275743932"
+  },
+
+    "line_rendering_provider": {
+      "entity_type": "- Organization",
+      "organization_name": "United Lab Services Inc"
     },
 
     "facility": {
@@ -123,7 +129,7 @@
     "stop_on_error": false,
 
     "start_patient_index": 0,
-    "maximum_patients": 2
+    "maximum_patients": 1
   },
 
   "logging": {

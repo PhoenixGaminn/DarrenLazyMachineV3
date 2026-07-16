@@ -156,7 +156,11 @@ class ClaimWorkflow:
             step="referring_provider",
             message="Filling referring provider",
         )
-        self.blank_claim.fill_referring_provider()
+        self.blank_claim.fill_referring_provider(
+            referring_provider=self.claim_defaults[
+                "referring_provider"
+            ],
+        )
 
         self.report_progress(
             step="diagnoses",

@@ -81,8 +81,19 @@ COPY_FROM_PATIENT_BUTTON = "Copy From Patient"
 REFERRING_PROVIDER_ID_TYPE_VALUE = "State License Number"
 REFERRING_PROVIDER_LICENSE = '[id="referPhysician.id"]'
 REFERRING_PROVIDER_NPI = "17B. NPI"
+REFERRING_PROVIDER_NAME = (
+    "claims-button-NamenameOfReferringProvider"
+)
 
+# =====================================================
+# Claim Line Rendering Provider
+# =====================================================
 
+LINE_RENDERING_ENTITY_TYPE_VALUE = "- Organization"
+
+LINE_RENDERING_ORGANIZATION_NAME = (
+    "claims-button-Organization Name *"
+)
 # =====================================================
 # Diagnosis Codes — Box 21
 # =====================================================

@@ -188,27 +188,67 @@ class BlankClaimPage:
     # Referring Provider — Box 17
     # =====================================================
 
-    def fill_referring_provider(self):
-        self.page.get_by_role(
-            "combobox",
-            name="17A.",
-        ).click()
-
-        self.page.get_by_role(
-            "option",
-            name="State License Number",
-            exact=True,
-        ).click()
-
-        self.fill_by_locator(
-            locators.REFERRING_PROVIDER_LICENSE,
-            "A97986",
+    def fill_referring_provider(
+        self,
+        referring_provider,
+    ):
+        provider_name = self.clean_value(
+            referring_provider.get(
+                "name",
+                "",
+            )
         )
 
-        self.page.get_by_role(
-            "textbox",
-            name=locators.REFERRING_PROVIDER_NPI,
-        ).fill("1275743932")
+        if provider_name:
+            self.fill_by_test_id(
+                locators.REFERRING_PROVIDER_NAME,
+                provider_name,
+            )
+
+        license_type = self.clean_value(
+            referring_provider.get(
+                "license_type",
+                "",
+            )
+        )
+
+        if license_type:
+            self.page.get_by_role(
+                "combobox",
+                name="17A.",
+            ).click()
+
+            self.page.get_by_role(
+                "option",
+                name=license_type,
+                exact=True,
+            ).click()
+
+        license_number = self.clean_value(
+            referring_provider.get(
+                "license_number",
+                "",
+            )
+        )
+
+        if license_number:
+            self.fill_by_locator(
+                locators.REFERRING_PROVIDER_LICENSE,
+                license_number,
+            )
+
+        npi = self.clean_value(
+            referring_provider.get(
+                "npi",
+                "",
+            )
+        )
+
+        if npi:
+            self.page.get_by_role(
+                "textbox",
+                name=locators.REFERRING_PROVIDER_NPI,
+            ).fill(npi)
 
     # =====================================================
     # Diagnosis Codes — Box 21
@@ -357,15 +397,89 @@ class BlankClaimPage:
         )
 
         npi_input.fill(
-            self.clean_value(rendering_npi)
-        )
+    self.clean_value(rendering_npi)
+)
 
-        # Allow Office Ally to process the NPI and dismiss
-        # the Entity Type/autocomplete overlay.
         npi_input.press("Tab")
-        self.page.wait_for_timeout(500)
+
+        self.page.wait_for_timeout(1000)
         self.page.keyboard.press("Escape")
 
+
+    def fill_line_rendering_provider(
+        self,
+        index,
+        rendering_provider,
+    ):
+        entity_type = self.clean_value(
+            rendering_provider.get(
+                "entity_type",
+                "",
+            )
+        )
+
+        organization_name = self.clean_value(
+            rendering_provider.get(
+                "organization_name",
+                "",
+            )
+        )
+
+        # Office Ally page-level Entity Type controls:
+        # CPT line 1 (index 0) = nth(3)
+        # CPT line 2 (index 1) = nth(4)
+        # CPT line 3 (index 2) = nth(5)
+        entity_dropdown = (
+            self.page.locator("div")
+            .filter(
+                has_text=re.compile(
+                    r"^Entity Type$"
+                )
+            )
+            .nth(index + 3)
+        )
+
+        entity_dropdown.wait_for(
+            state="visible",
+            timeout=10000,
+        )
+
+        entity_dropdown.click()
+
+        # Select the Angular Material option that appeared.
+        organization_option = self.page.get_by_role(
+            "option",
+            name=entity_type,
+            exact=True,
+        )
+
+        organization_option.wait_for(
+            state="visible",
+            timeout=10000,
+        )
+
+        organization_option.click()
+
+        # The organization field appears after selecting
+        # the Organization entity type.
+        organization_box = (
+            self.page.get_by_test_id(
+                locators.LINE_RENDERING_ORGANIZATION_NAME
+            )
+            .nth(index)
+        )
+
+        organization_box.wait_for(
+            state="visible",
+            timeout=10000,
+        )
+
+        organization_box.fill(
+            organization_name
+        )
+
+        organization_box.press("Tab")
+        self.page.keyboard.press("Escape")
     def fill_cpt_lines(self, patient, claim_defaults):
         for index, procedure in enumerate(
             patient.procedures
@@ -600,19 +714,18 @@ class BlankClaimPage:
         continuation_settings,
         diagnoses,
     ):
-        cpt = continuation_settings.get(
-            "cpt",
-            "",
+        cpt = self.clean_value(
+            continuation_settings.get(
+                "cpt",
+                "99499",
+            )
         )
 
-        if not cpt:
-            raise ValueError(
-                "Continuation CPT is blank "
-                "in settings.json."
+        pointer = self.clean_value(
+            continuation_settings.get(
+                "diagnosis_pointer",
+                "ABCD",
             )
-
-        pointer = self.build_diagnosis_pointer(
-            diagnoses
         )
 
         self.fill_cpt_line(
@@ -622,7 +735,7 @@ class BlankClaimPage:
             pointer=pointer,
             charge=continuation_settings.get(
                 "charge",
-                "0.00",
+                "0.01",
             ),
             rendering_npi=patient.provider_npi,
             modifier_a=continuation_settings.get(
@@ -656,7 +769,11 @@ class BlankClaimPage:
         self.fill_static_header_fields()
 
         print("Filling continuation referring provider...")
-        self.fill_referring_provider()
+        self.fill_referring_provider(
+            referring_provider=claim_defaults[
+                "referring_provider"
+            ],
+        )
 
         print(
             "Filling continuation diagnoses "
@@ -666,9 +783,11 @@ class BlankClaimPage:
 
         print("Filling continuation CPT line...")
         self.fill_continuation_cpt(
-            patient,
-            claim_defaults["continuation_page"],
-            diagnoses,
+            patient=patient,
+            continuation_settings=claim_defaults[
+                "continuation_page"
+            ],
+            diagnoses=diagnoses,
         )
 
         print("Filling continuation facility...")

@@ -128,35 +128,76 @@ def build_data_entry(raw_data, address_raw):
             "AddressMatchMethod": match_method,
         }
 
-        for i in range(12):
+        # Create at least 12 CPT columns, but allow more
+        # when the patient has more than 12 CPT codes.
+        cpt_column_count = max(
+            12,
+            len(cpt_list),
+        )
+
+        for i in range(cpt_column_count):
+            column_number = i + 1
+
             if i < len(cpt_list):
                 cpt = cpt_list[i]
-                output_record[f"CPT{i + 1}"] = cpt
-                output_record[f"Charge{i + 1}"] = get_charge_for_cpt(
+
+                output_record[
+                    f"CPT{column_number}"
+                ] = cpt
+
+                output_record[
+                    f"Charge{column_number}"
+                ] = get_charge_for_cpt(
                     cpt,
-                    i + 1,
+                    column_number,
                     fee_schedule,
                 )
-                output_record[f"Pointer{i + 1}"] = pointer
+
+                output_record[
+                    f"Pointer{column_number}"
+                ] = pointer
+
             else:
-                output_record[f"CPT{i + 1}"] = ""
-                output_record[f"Charge{i + 1}"] = ""
-                output_record[f"Pointer{i + 1}"] = ""
+                output_record[
+                    f"CPT{column_number}"
+                ] = ""
 
+                output_record[
+                    f"Charge{column_number}"
+                ] = ""
+
+                output_record[
+                    f"Pointer{column_number}"
+                ] = ""
+
+        # DX1 through DX12 remain on the initial claim.
         for i in range(12):
-            output_record[f"DX{i + 1}"] = dx_codes[i] if i < len(dx_codes) else ""
+            output_record[f"DX{i + 1}"] = (
+                dx_codes[i]
+                if i < len(dx_codes)
+                else ""
+            )
 
+        # DX13 and above go to continuation claim sheets.
         if len(dx_codes) > 12:
             extra_dx_codes = dx_codes[12:]
 
             for page_index, start in enumerate(
-                range(0, len(extra_dx_codes), 12),
+                range(
+                    0,
+                    len(extra_dx_codes),
+                    12,
+                ),
                 start=1,
             ):
-                page_dx_codes = extra_dx_codes[start:start + 12]
+                page_dx_codes = extra_dx_codes[
+                    start:start + 12
+                ]
 
                 if page_index not in additional_dx_pages:
-                    additional_dx_pages[page_index] = []
+                    additional_dx_pages[
+                        page_index
+                    ] = []
 
                 extra_record = {
                     "InsuredID": insured_id_original,
@@ -168,16 +209,30 @@ def build_data_entry(raw_data, address_raw):
                     "DX_Count": len(dx_codes),
                 }
 
-                base_dx_number = 12 * page_index + 1
+                base_dx_number = (
+                    12 * page_index + 1
+                )
 
                 for i in range(12):
-                    dx_number = base_dx_number + i
-                    extra_record[f"DX{dx_number}"] = (
-                        page_dx_codes[i] if i < len(page_dx_codes) else ""
+                    dx_number = (
+                        base_dx_number + i
                     )
 
-                additional_dx_pages[page_index].append(extra_record)
+                    extra_record[
+                        f"DX{dx_number}"
+                    ] = (
+                        page_dx_codes[i]
+                        if i < len(page_dx_codes)
+                        else ""
+                    )
 
+                additional_dx_pages[
+                    page_index
+                ].append(extra_record)
+
+        # IMPORTANT:
+        # This must be outside every CPT and DX loop.
+        # It runs exactly once per raw patient row.
         output_rows.append(output_record)
 
     data_entry = pd.DataFrame(output_rows)

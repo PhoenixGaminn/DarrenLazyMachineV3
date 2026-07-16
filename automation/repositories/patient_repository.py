@@ -12,9 +12,15 @@ class PatientRepository:
         file_name="Test_Claims.xlsx",
         sheet_name="DataEntry",
     ):
-        root = Path(__file__).resolve().parents[2]
+        project_root = Path(__file__).resolve().parents[2]
 
-        self.file = root / "output" / file_name
+        supplied_path = Path(file_name)
+
+        if supplied_path.is_absolute():
+            self.file = supplied_path
+        else:
+            self.file = project_root / "output" / supplied_path
+
         self.sheet_name = sheet_name
         self.patients = []
 
@@ -61,9 +67,26 @@ class PatientRepository:
     def build_procedures(self, row):
         procedures = []
 
-        for number in range(1, 13):
+        cpt_columns = [
+            column
+            for column in row.index
+            if str(column).startswith("CPT")
+            and str(column)[3:].isdigit()
+        ]
+
+        cpt_columns.sort(
+            key=lambda column: int(
+                str(column)[3:]
+            )
+        )
+
+        for cpt_column in cpt_columns:
+            number = int(
+                str(cpt_column)[3:]
+            )
+
             cpt = self.clean(
-                row.get(f"CPT{number}")
+                row.get(cpt_column)
             )
 
             if not cpt:
@@ -156,72 +179,65 @@ class PatientRepository:
         self.load_additional_dx_sheets()
 
     def load_additional_dx_sheets(self):
-        excel_file = pd.ExcelFile(
-            self.file,
-            engine="openpyxl",
-        )
-
         patients_by_id = {
             patient.insured_id: patient
             for patient in self.patients
         }
 
-        additional_dx_sheets = [
-            sheet_name
-            for sheet_name in excel_file.sheet_names
-            if (
-                "additional" in sheet_name.lower()
+        # Use a context manager so Windows releases the
+        # workbook immediately after the sheets are read.
+        with pd.ExcelFile(
+            self.file,
+            engine="openpyxl",
+        ) as excel_file:
+            additional_dx_sheets = [
+                sheet_name
+                for sheet_name in excel_file.sheet_names
+                if "additional" in sheet_name.lower()
                 and "dx" in sheet_name.lower()
-            )
-        ]
-
-        for sheet_name in additional_dx_sheets:
-            df = pd.read_excel(
-                self.file,
-                sheet_name=sheet_name,
-                dtype=str,
-                engine="openpyxl",
-            ).fillna("")
-
-            df.columns = df.columns.str.strip()
-
-            dx_columns = [
-                column
-                for column in df.columns
-                if (
-                    column.startswith("DX")
-                    and column[2:].isdigit()
-                )
             ]
 
-            dx_columns.sort(
-                key=lambda column: int(column[2:])
-            )
+            for sheet_name in additional_dx_sheets:
+                df = pd.read_excel(
+                    excel_file,
+                    sheet_name=sheet_name,
+                    dtype=str,
+                ).fillna("")
 
-            for _, row in df.iterrows():
-                insured_id = self.clean(
-                    row.get("InsuredID")
+                df.columns = df.columns.str.strip()
+
+                dx_columns = [
+                    column
+                    for column in df.columns
+                    if column.startswith("DX")
+                    and column[2:].isdigit()
+                ]
+
+                dx_columns.sort(
+                    key=lambda column: int(column[2:])
                 )
 
-                if not insured_id:
-                    continue
-
-                patient = patients_by_id.get(
-                    insured_id
-                )
-
-                if patient is None:
-                    continue
-
-                for column in dx_columns:
-                    diagnosis = self.clean(
-                        row.get(column)
+                for _, row in df.iterrows():
+                    insured_id = self.clean(
+                        row.get("InsuredID")
                     )
 
-                    if diagnosis:
-                        patient.dx_codes.append(
-                            diagnosis
+                    patient = patients_by_id.get(
+                        insured_id
+                    )
+
+                    if patient is None:
+                        continue
+
+                    for column in dx_columns:
+                        diagnosis = self.clean(
+                            row.get(column)
                         )
+
+                        if diagnosis:
+                            patient.dx_codes.append(
+                                diagnosis
+                            )
 
     def first(self):
         if not self.patients:
