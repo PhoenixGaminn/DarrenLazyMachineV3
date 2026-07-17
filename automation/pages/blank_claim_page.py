@@ -397,8 +397,8 @@ class BlankClaimPage:
         )
 
         npi_input.fill(
-    self.clean_value(rendering_npi)
-)
+            self.clean_value(rendering_npi)
+        )
 
         npi_input.press("Tab")
 
@@ -406,9 +406,9 @@ class BlankClaimPage:
         self.page.keyboard.press("Escape")
 
 
-    def fill_line_rendering_provider(
+    def fill_all_line_rendering_providers(
         self,
-        index,
+        line_count,
         rendering_provider,
     ):
         entity_type = self.clean_value(
@@ -425,61 +425,88 @@ class BlankClaimPage:
             )
         )
 
-        # Office Ally page-level Entity Type controls:
-        # CPT line 1 (index 0) = nth(3)
-        # CPT line 2 (index 1) = nth(4)
-        # CPT line 3 (index 2) = nth(5)
-        entity_dropdown = (
-            self.page.locator("div")
-            .filter(
-                has_text=re.compile(
-                    r"^Entity Type$"
+        if not entity_type or not organization_name:
+            return
+
+        for index in range(line_count):
+            line = self.get_line_item(index)
+
+            # Find the mat-form-field that specifically contains
+            # the Entity Type label for this CPT line.
+            entity_field = (
+                line.locator("mat-form-field")
+                .filter(
+                    has_text=re.compile(
+                        r"Entity Type"
+                    )
                 )
+                .first
             )
-            .nth(index + 3)
-        )
 
-        entity_dropdown.wait_for(
-            state="visible",
-            timeout=10000,
-        )
+            entity_field.wait_for(
+                state="visible",
+                timeout=10000,
+            )
 
-        entity_dropdown.click()
+            # Click the actual Angular Material select inside
+            # that Entity Type form field.
+            entity_dropdown = entity_field.locator(
+                "mat-select"
+            )
 
-        # Select the Angular Material option that appeared.
-        organization_option = self.page.get_by_role(
-            "option",
-            name=entity_type,
-            exact=True,
-        )
+            entity_dropdown.wait_for(
+                state="visible",
+                timeout=10000,
+            )
 
-        organization_option.wait_for(
-            state="visible",
-            timeout=10000,
-        )
+            entity_dropdown.scroll_into_view_if_needed()
+            entity_dropdown.click()
 
-        organization_option.click()
+            self.page.wait_for_timeout(300)
 
-        # The organization field appears after selecting
-        # the Organization entity type.
-        organization_box = (
-            self.page.get_by_test_id(
+            # Angular renders the dropdown outside the CPT line
+            # in a page-level overlay.
+            organization_option = (
+                self.page.locator(
+                    'mat-option:visible'
+                )
+                .filter(
+                    has_text=re.compile(
+                        r"Organization",
+                        re.IGNORECASE,
+                    )
+                )
+                .first
+            )
+
+            organization_option.wait_for(
+                state="visible",
+                timeout=10000,
+            )
+
+            organization_option.click()
+
+            # This field is confirmed to exist once inside
+            # each sc-claim-line-item container.
+            organization_box = line.get_by_test_id(
                 locators.LINE_RENDERING_ORGANIZATION_NAME
             )
-            .nth(index)
-        )
 
-        organization_box.wait_for(
-            state="visible",
-            timeout=10000,
-        )
+            organization_box.wait_for(
+                state="visible",
+                timeout=10000,
+            )
 
-        organization_box.fill(
-            organization_name
-        )
+            organization_box.scroll_into_view_if_needed()
 
-        organization_box.press("Tab")
-        self.page.keyboard.press("Escape")
+            organization_box.fill(
+                organization_name
+            )
+
+            organization_box.press("Tab")
+            self.page.keyboard.press("Escape")
+
+            self.page.wait_for_timeout(300)
     def fill_cpt_lines(self, patient, claim_defaults):
         for index, procedure in enumerate(
             patient.procedures
@@ -497,6 +524,14 @@ class BlankClaimPage:
                     "place_of_service"
                 ],
             )
+        self.page.wait_for_timeout(1500)
+
+        self.fill_all_line_rendering_providers(
+            line_count=len(patient.procedures),
+            rendering_provider=claim_defaults[
+                "line_rendering_provider"
+            ],
+        )
 
     # =====================================================
     # Payer Information
