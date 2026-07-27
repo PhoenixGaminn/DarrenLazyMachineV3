@@ -128,8 +128,8 @@
     "enabled": true,
     "stop_on_error": false,
 
-    "start_patient_index": 5,
-    "maximum_patients": 1
+    "start_patient_index": 0,
+    "maximum_patients": 0
   },
 
   "logging": {
